@@ -1,0 +1,118 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+class SimpleQuiz extends JFrame implements ActionListener {
+
+    String[] questions = {
+            "What is the capital of India?",
+            "Which city is known as Pink City?",
+            "Which language runs in the browser?",
+            "What is 10 + 5?",
+            "What is the boiling point of water?"
+    };
+
+    String[][] options = {
+            {"Delhi", "Mumbai", "Paris", "London"},
+            {"Jaipur", "Agra", "Kolkata", "Bhopal"},
+            {"Python", "C++", "JavaScript", "Java"},
+            {"10", "15", "20", "25"},
+            {"90°C", "100°C", "120°C", "80°C"}
+    };
+
+    int[] correctAnswers = {0, 0, 2, 1, 1};
+
+    java.util.List<Integer> questionOrder = new ArrayList<>();
+    ArrayList<Integer> userAnswers = new ArrayList<>();
+
+    int current = 0, score = 0;
+
+    JLabel questionLabel;
+    JButton[] optionButtons = new JButton[4];
+    JButton nextButton;
+
+    public SimpleQuiz() {
+        setTitle("Simple Quiz");
+        setSize(700, 750);
+        setLayout(new BorderLayout());
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        for (int i = 0; i < questions.length; i++) questionOrder.add(i);
+        Collections.shuffle(questionOrder);
+
+        questionLabel = new JLabel();
+        questionLabel.setHorizontalAlignment(JLabel.CENTER);
+        questionLabel.setFont(new Font("Time of Roman", Font.BOLD, 16));
+
+        JPanel optionPanel = new JPanel(new GridLayout(4, 1));
+        for (int i = 0; i < 4; i++) {
+            optionButtons[i] = new JButton();
+            optionButtons[i].addActionListener(this);
+            optionPanel.add(optionButtons[i]);
+        }
+
+        nextButton = new JButton("Next");
+        nextButton.addActionListener(e -> {
+            current++;
+            if (current < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        });
+        add(questionLabel, BorderLayout.NORTH);
+        add(optionPanel, BorderLayout.CENTER);
+        add(nextButton, BorderLayout.SOUTH);
+
+        showQuestion();
+        setVisible(true);
+    }
+
+    void showQuestion() {
+        int qIndex = questionOrder.get(current);
+        questionLabel.setText("Q" + (current + 1) + ": " + questions[qIndex]);
+
+        for (int i = 0; i < 4; i++) {
+            optionButtons[i].setText(options[qIndex][i]);
+            optionButtons[i].setEnabled(true);
+        }
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        int selected = -1;
+
+        for (int i = 0; i < 4; i++) {
+            if (e.getSource() == optionButtons[i]) {
+                selected = i;
+            }
+            optionButtons[i].setEnabled(false);
+        }
+
+        int qIndex = questionOrder.get(current);
+        userAnswers.add(selected);
+
+        if (selected == correctAnswers[qIndex]) {
+            score++;
+        }
+    }
+
+    void showResult() {
+        StringBuilder result = new StringBuilder("Your score: " + score + "/" + questions.length + "\n\n");
+
+        for (int i = 0; i < questions.length; i++) {
+            int qIndex = questionOrder.get(i);
+            result.append("Q").append(i + 1).append(": ").append(questions[qIndex]).append("\n");
+            result.append("Your Answer: ").append(options[qIndex][userAnswers.get(i)]).append("\n");
+            result.append("Correct Answer: ").append(options[qIndex][correctAnswers[qIndex]]).append("\n\n");
+        }
+
+        JOptionPane.showMessageDialog(this, result.toString());
+        System.exit(0); // exit after showing result
+    }
+
+    public static void main(String[] args) {
+        new SimpleQuiz();
+    }
+}
